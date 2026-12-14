@@ -58,12 +58,16 @@ const deployProjects = async (engineUrl: string, workspaceId: string, projectPat
 
 const setup = async () => {
   const engineUrl = process.env.BASE_URL ?? 'http://localhost:8080';
-  const workspacePath = path.resolve(import.meta.dirname, '..');
-  console.info(`Setting up workspace '${workspaceName}' in '${workspacePath}'`);
-  const workspaceId = await createWorkspace(engineUrl, workspacePath);
-  const projectPath = path.join(workspacePath, workspaceName);
-  await createProject(engineUrl, workspaceId, projectPath);
-  await deployProjects(engineUrl, workspaceId, projectPath);
+  try {
+    const workspacePath = path.resolve(import.meta.dirname, '..');
+    console.info(`Setting up workspace '${workspaceName}' in '${workspacePath}'`);
+    const workspaceId = await createWorkspace(engineUrl, workspacePath);
+    const projectPath = path.join(workspacePath, workspaceName);
+    await createProject(engineUrl, workspaceId, projectPath);
+    await deployProjects(engineUrl, workspaceId, projectPath);
+  } catch (error) {
+    console.warn('Setup failed:', error);
+  }
 };
 
 export default setup;
